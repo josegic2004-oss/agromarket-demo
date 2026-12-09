@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": ".firebase-local/public",
+    "ignore": ["**/.*", "**/node_modules/**"]
+  },
+  "emulators": {
+    "hosting": { "host": "127.0.0.1", "port": 5010 },
+    "ui": { "enabled": false }
+  }
+}
+
