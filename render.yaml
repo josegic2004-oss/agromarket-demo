@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: agromarket-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /health.php
+    envVars:
+      - key: AGROMARKET_DEMO_PASSWORD
+        generateValue: true
