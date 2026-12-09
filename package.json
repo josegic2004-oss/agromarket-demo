@@ -1,0 +1,12 @@
+{
+  "name": "agromarket-demo",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node desarrollo.mjs"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.38.1"
+  }
+}
+
