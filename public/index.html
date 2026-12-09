@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgroMarket | ULEAM</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header><strong>AgroMarket</strong><span>ULEAM · Campus</span><button id="logout" hidden>Cerrar sesión</button></header>
+  <main>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="access">
+      <div><h1>Del campo a tu campus</h1><p>Pide productos locales y recibe tu pedido en el campus.</p></div>
+      <form id="login">
+        <h2 id="login-title">Iniciar sesión</h2>
+        <label id="name-label" hidden>Nombre<input id="name" maxlength="100" autocomplete="name"></label>
+        <label>Correo electrónico<input name="email" type="email" required autocomplete="email"></label>
+        <label>Contraseña<input name="password" type="password" minlength="6" required autocomplete="current-password"></label>
+        <button id="submit-login">Entrar</button>
+        <button type="button" id="switch" class="plain">Crear cuenta</button>
+        <button type="button" id="reset" class="plain">Enviar correo de recuperación</button>
+      </form>
+    </section>
+    <section id="dashboard" hidden>
+      <h1 id="role-title"></h1>
+      <section id="catalog-section" hidden>
+        <h2>Catálogo</h2><div id="catalog" class="grid"></div>
+        <section id="cart-section" hidden>
+          <h2>Carrito</h2><div id="cart"></div>
+          <form id="checkout">
+            <label>Punto de entrega de prueba<input name="direccion" required maxlength="200" placeholder="Ej. Entrada principal"></label>
+            <p>Pago en efectivo simulado.</p><button>Enviar pedido</button>
+          </form>
+        </section>
+      </section>
+      <section id="inventory" hidden>
+        <h2>Inventario</h2>
+        <button id="seed" type="button" class="plain">Cargar catálogo de ejemplo</button>
+        <form id="product">
+          <h3 id="product-title">Agregar producto</h3>
+          <label>Nombre<input name="nombre" required maxlength="100"></label>
+          <label>Precio USD<input name="precio" required type="number" min=".01" max="10000" step=".01"></label>
+          <label>Stock<input name="stock" required type="number" min="0" max="1000000" step="1"></label>
+          <label>Foto pública del producto (opcional)<input name="imagen" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="check"><input name="activo" type="checkbox" checked> Producto visible</label>
+          <button>Guardar producto</button><button type="button" id="cancel-edit" class="plain" hidden>Cancelar edición</button>
+        </form>
+      </section>
+      <section>
+        <h2 id="orders-title">Pedidos</h2><div id="orders"></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function role() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+    function isRole(expected) {
+      return signedIn() && role() == expected;
+    }
+    function owner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function validProduct() {
+      let p = request.resource.data;
+      return p.keys().hasOnly(['nombre', 'precio', 'stock', 'activo', 'imagen'])
+        && p.nombre is string && p.nombre.size() > 0 && p.nombre.size() <= 100
+        && p.precio is int && p.precio > 0 && p.precio <= 1000000
+        && p.stock is int && p.stock >= 0 && p.stock <= 1000000
+        && p.activo is bool && p.imagen is string && p.imagen.size() <= 400
+        && (p.imagen == '' || p.imagen.matches('https://res[.]cloudinary[.]com/[^ ]+'));
+    }
+    function newOrder() {
+      let p = request.resource.data;
+      return p.keys().hasOnly(['cliente', 'repartidor', 'estado', 'direccion', 'items', 'creadoEn'])
+        && p.cliente == request.auth.uid
+        && p.repartidor == null && p.estado == 'Pendiente'
+        && p.direccion is string && p.direccion.size() > 0 && p.direccion.size() <= 200
+        && p.items is map && p.items.size() > 0 && p.items.size() <= 10
+        && p.creadoEn == request.time;
+    }
+    match /usuarios/{uid} {
+      allow get: if owner(uid) || isRole('admin');
+      allow list: if isRole('admin');
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'correo', 'rol', 'creadoEn'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 100
+        && request.resource.data.correo == request.auth.token.email
+        && request.resource.data.rol == 'cliente'
+        && request.resource.data.creadoEn == request.time;
+    }
+    match /productos/{id} {
+      allow read: if isRole('admin') || (isRole('cliente') && resource.data.activo == true);
+      allow create, update: if isRole('admin') && validProduct();
+    }
+    match /pedidos/{id} {
+      allow read: if isRole('admin')
+        || (isRole('cliente') && owner(resource.data.cliente))
+        || (isRole('repartidor') && owner(resource.data.repartidor));
+      allow create: if isRole('cliente') && newOrder();
+      allow update: if (isRole('admin') && resource.data.estado == 'Pendiente'
+          && (request.resource.data.estado == 'Asignado' || request.resource.data.estado == 'Cancelado')
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['estado', 'repartidor', 'detalle', 'total']))
+        || (isRole('cliente') && owner(resource.data.cliente)
+          && resource.data.estado == 'Pendiente' && request.resource.data.estado == 'Cancelado'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']))
+        || (isRole('repartidor') && owner(resource.data.repartidor)
+          && ((resource.data.estado == 'Asignado' && request.resource.data.estado == 'En camino')
+            || (resource.data.estado == 'En camino' && request.resource.data.estado == 'Entregado'))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']));
+    }
+  }
+}
